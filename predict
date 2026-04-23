@@ -1,0 +1,93 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, mean_absolute_percentage_error, r2_score
+
+def main():
+    # 1. Load dataset
+    url = 'https://github.com/ybifoundation/Dataset/raw/main/Ice%20Cream.csv'
+    print("Loading dataset from:", url)
+    try:
+        df = pd.read_csv(url)
+    except Exception as e:
+        print(f"Error loading dataset: {e}")
+        return
+
+    # 2. Perform data preprocessing
+    print("\n--- Dataset Info ---")
+    print("Dataset columns:", df.columns.tolist())
+    
+    # Separate features (X) and target (y)
+    # Using double brackets for X to ensure it remains a 2D array (DataFrame), which sklearn expects
+    X = df[['Temperature']]
+    y = df['Revenue']
+
+    # 3. Split the dataset
+    print("\n--- Data Splitting ---")
+    # 70% for training and 30% for testing with random state for reproducibility 
+    X_train, X_test, y_train, y_test = train_test_split(X, y, train_size=0.7, random_state=2529)
+    print(f"Training set size: {len(X_train)}")
+    print(f"Testing set size: {len(X_test)}")
+
+    # 4. Build the model
+    print("\n--- Model Training ---")
+    model = LinearRegression()
+    # Train (fit) the model on the training data
+    model.fit(X_train, y_train)
+    print("Model trained successfully.")
+
+    # 5. Display model parameters
+    intercept = model.intercept_
+    coefficient = model.coef_[0]
+    print("\n--- Model Parameters & Equation ---")
+    print(f"Intercept (c): {intercept:.4f}")
+    print(f"Coefficient (m): {coefficient:.4f}")
+    print(f"Model Equation: Revenue = ({coefficient:.4f} * Temperature) + {intercept:.4f}")
+
+    # 6. Make predictions on test data
+    y_pred = model.predict(X_test)
+
+    # 7. Evaluate the model
+    mae = mean_absolute_error(y_test, y_pred)
+    mse = mean_squared_error(y_test, y_pred)
+    mape = mean_absolute_percentage_error(y_test, y_pred)
+    r2 = r2_score(y_test, y_pred)
+
+    print("\n--- Evaluation Metrics ---")
+    print(f"Mean Absolute Error (MAE): {mae:.4f}")
+    print(f"Mean Squared Error (MSE): {mse:.4f}")
+    print(f"Mean Absolute Percentage Error (MAPE): {mape:.4%}")
+    print(f"R-squared (R2) Score: {r2:.4f}")
+
+    # 8. Predict revenue for a new temperature input (e.g., 35°C)
+    sample_temp = 35
+    # Create a DataFrame for prediction to avoid sklearn feature name warnings
+    new_data = pd.DataFrame({'Temperature': [sample_temp]})
+    sample_pred = model.predict(new_data)[0]
+    
+    print("\n--- Sample Prediction ---")
+    print(f"Predicted Revenue for Temperature = {sample_temp}°C: ${sample_pred:.2f}")
+
+    # 9. Visualize results
+    print("\nGenerating visualization... (Close the plot window to exit program)")
+    plt.figure(figsize=(10, 6))
+    
+    # Scatter plot of the actual dataset
+    plt.scatter(X, y, color='blue', alpha=0.5, label='Actual Data')
+    
+    # Plotting the regression line based on predictions on the feature set
+    # Using X_test and y_pred gives us the line segment for the test frame
+    plt.plot(X_test, y_pred, color='red', linewidth=2, label='Regression Line (Predicted)')
+
+    plt.title('Ice Cream Revenue Prediction based on Temperature')
+    plt.xlabel('Temperature (°C)')
+    plt.ylabel('Revenue ($)')
+    plt.legend()
+    plt.grid(True, linestyle='--', alpha=0.7)
+    
+    # Show the plot
+    plt.show()
+
+if __name__ == "__main__":
+    main()
